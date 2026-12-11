@@ -98,10 +98,21 @@ Open an issue or pull request with a focused change, regression test and updated
 | Primary language | Go |
 | Technology | Go standard library, `net/http`, `httputil.ReverseProxy`, JSON |
 | Implemented features | Host/path-prefix routing, round-robin, active health checks, token-bucket limiting, metrics, graceful shutdown |
-| Tests | Local results reported from actual checks; CI status is not asserted until verified remotely |
+| Tests | Local `go test ./...`, `go vet ./...`, `go build ./...`, `go mod verify` passed. GitHub Actions CI passed on Ubuntu, Windows and macOS at commit `85b867b`; Ubuntu `go test -race ./...` passed. Subsequent screenshot/docs commit requires fresh CI. |
 | License | No license file added; default copyright applies |
 | Contributions | Issues and pull requests; see above |
 
 ## Project Screenshot
 
-Screenshot will be added after the published demo is started and captured. No generated illustration is substituted for a real runtime capture.
+![GoGate running locally with two upstreams, alternating responses, and health checks](docs/images/gogate-demo.png)
+
+The screenshot shows the local gateway health/readiness responses and round-robin forwarding to both demo upstreams. No credentials or personal data are shown.
+
+To reproduce the actual screenshot state, start both demo upstreams and the gateway using the commands above, then run:
+
+```sh
+curl -i http://127.0.0.1:8080/healthz
+curl -i http://127.0.0.1:8080/readyz
+curl -s http://127.0.0.1:8080/api/demo
+curl -s http://127.0.0.1:8080/api/demo
+```
