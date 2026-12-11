@@ -13,12 +13,18 @@ func TestHealthLoopsStopOnContextCancel(t *testing.T) {
 	g.cfg.HealthInterval = Duration(time.Millisecond)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
-	go func() { g.StartHealthChecks(ctx); close(done) }()
+	g.StartHealthChecks(ctx)
+	go func() {
+		for g.healthLoops.Load() != 0 {
+			time.Sleep(time.Millisecond)
+		}
+		close(done)
+	}()
 	cancel()
 	select {
 	case <-done:
 	case <-time.After(time.Second):
-		t.Fatal("health check startup did not return")
+		t.Fatal("health-check loop did not exit")
 	}
 }
 

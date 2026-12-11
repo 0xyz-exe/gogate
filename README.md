@@ -34,7 +34,7 @@ curl -i http://127.0.0.1:8080/readyz
 curl -i http://127.0.0.1:8080/metrics
 ```
 
-Repeat the first command: responses alternate `upstream=demo-a` and `upstream=demo-b`. Stop one demo server; active health checks remove it from selection and restore it when healthy. Rate defaults are 5 requests/second with burst 10 per client IP. To observe 429, send a burst:
+Repeat the first command: responses alternate `upstream=demo-b` and `upstream=demo-a` (the pool's round-robin sequence begins at index 1). Stop one demo server; active health checks remove it from selection and restore it when healthy. Rate defaults are 5 requests/second with burst 10 per client IP. To observe 429, send a burst:
 
 ```sh
 for i in $(seq 1 20); do curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/test; done

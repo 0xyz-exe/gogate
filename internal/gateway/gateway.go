@@ -26,6 +26,7 @@ type Gateway struct {
 	transport                   *http.Transport
 	reqCount, errCount, limited atomic.Uint64
 	inFlight                    atomic.Int64
+	healthLoops                 atomic.Int64
 }
 type route struct {
 	cfg       RouteConfig
@@ -74,7 +75,9 @@ func (g *Gateway) Ready() bool {
 func (g *Gateway) StartHealthChecks(ctx context.Context) {
 	for _, r := range g.routes {
 		r := r
+		g.healthLoops.Add(1)
 		go func() {
+			defer g.healthLoops.Add(-1)
 			ticker := time.NewTicker(g.cfg.healthInterval())
 			defer ticker.Stop()
 			for {
